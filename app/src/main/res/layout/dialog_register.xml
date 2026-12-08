@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:layoutDirection="rtl">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="إنشاء حساب طالب"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="@color/navy"
+        android:gravity="center"
+        android:layout_marginBottom="20dp" />
+
+    <EditText
+        android:id="@+id/registerPhoneInput"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="رقم الهاتف"
+        android:inputType="phone"
+        android:singleLine="true" />
+
+    <EditText
+        android:id="@+id/registerPasswordInput"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="كلمة المرور"
+        android:inputType="textPassword"
+        android:singleLine="true"
+        android:layout_marginTop="12dp" />
+
+</LinearLayout>

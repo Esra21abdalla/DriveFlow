@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="28dp"
+    android:background="@color/background"
+    android:layoutDirection="rtl">
+
+    <ImageView
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:src="@drawable/drive_flow_logo"
+        android:scaleType="fitCenter"
+        android:contentDescription="Drive Flow Logo" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="DRIVE FLOW"
+        android:textSize="27sp"
+        android:textStyle="bold"
+        android:textColor="@color/navy"
+        android:layout_marginTop="12dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="إنشاء حساب طالب"
+        android:textSize="15sp"
+        android:textColor="@color/text_secondary"
+        android:layout_marginBottom="28dp" />
+
+    <EditText
+        android:id="@+id/registerNameInput"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="الاسم"
+        android:inputType="textPersonName"
+        android:singleLine="true"
+        android:backgroundTint="@color/turquoise" />
+
+    <EditText
+        android:id="@+id/registerPhoneInput"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="رقم الهاتف"
+        android:inputType="phone"
+        android:singleLine="true"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/turquoise" />
+
+    <EditText
+        android:id="@+id/registerPasswordInput"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:hint="كلمة المرور"
+        android:inputType="textPassword"
+        android:singleLine="true"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/turquoise" />
+
+    <Button
+        android:id="@+id/registerSubmitButton"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:text="إنشاء الحساب"
+        android:layout_marginTop="28dp"
+        android:backgroundTint="@color/navy"
+        android:textColor="@color/white" />
+
+    <TextView
+        android:id="@+id/backToLoginButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="العودة لتسجيل الدخول"
+        android:textColor="@color/turquoise"
+        android:textStyle="bold"
+        android:padding="16dp" />
+
+</LinearLayout>
