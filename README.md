@@ -122,17 +122,11 @@ On Windows PowerShell, use:
 .\gradlew.bat installDebug
 ```
 
-## Demo Account
+## Demo Environment
 
-The initial database setup creates a default administrator account:
+A default administrator account is automatically created during the initial database setup for testing and demonstration purposes.
 
-| Field | Value |
-|---|---|
-| Phone | `0900000000` |
-| Password | `Admin@123` |
-| Role | Administrator |
-
-*For development and demonstration purposes only. Change these credentials before any real-world deployment.*
+For security reasons, default login credentials are not published in this repository.
 
 ## Current Development Status
 
