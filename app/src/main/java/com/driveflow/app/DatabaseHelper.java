@@ -1,4 +1,3 @@
-
 package com.driveflow.app;
 
 import android.content.ContentValues;
@@ -13,10 +12,11 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "DriveFlow.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     private static final String TABLE_USERS = "users";
     private static final String TABLE_LESSONS = "lessons";
+    private static final String TABLE_NOTIFICATIONS = "notifications";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -38,6 +38,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(createUsersTable);
 
         createLessonsTable(db);
+        createNotificationsTable(db);
 
         ContentValues admin = new ContentValues();
         admin.put("phone", "0900000000");
@@ -60,6 +61,60 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(createTable);
     }
 
+        private void createNotificationsTable(SQLiteDatabase db) {
+       
+        String createTable = "CREATE TABLE IF NOT EXISTS " +
+                TABLE_NOTIFICATIONS + " (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "recipient_phone TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "message TEXT NOT NULL, " +
+                "type TEXT, " +
+                "created_at INTEGER NOT NULL, " +
+                "is_read INTEGER DEFAULT 0, " +
+                "lesson_id INTEGER)";
+
+            db.execSQL(createTable);
+        }
+
+  
+        private void saveNotification(SQLiteDatabase db, String phone,String title,
+            String message,String type, int lessonId) {
+    
+        ContentValues values = new ContentValues();
+        values.put("recipient_phone", phone);
+        values.put("title", title);
+        values.put("message", message);
+        values.put("type", type);
+        values.put("created_at", System.currentTimeMillis());
+        values.put("is_read", 0);
+        values.put("lesson_id", lessonId);
+    
+        db.insert(TABLE_NOTIFICATIONS, null, values);
+    }
+
+        private void notifyLessonParticipants(SQLiteDatabase db, int lessonId,String title,
+            String message,String type) {
+
+            Cursor cursor = db.rawQuery(
+                    "SELECT s.phone, t.phone " +
+                    "FROM " + TABLE_LESSONS + " l " +
+                    "INNER JOIN " + TABLE_USERS + " s ON l.student_id = s.id " +
+                    "INNER JOIN " + TABLE_USERS + " t ON l.teacher_id = t.id " +
+                            "WHERE l.id = ?",
+                    new String[]{String.valueOf(lessonId)}
+            );
+          
+            if (cursor.moveToFirst()) {
+                String studentPhone = cursor.getString(0);
+                String teacherPhone = cursor.getString(1);
+
+                saveNotification(db, studentPhone, title, message, type, lessonId);
+                saveNotification(db, teacherPhone, title, message, type, lessonId);
+            }
+        
+            cursor.close();
+        }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
 
@@ -75,6 +130,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
             createLessonsTable(db);
         }
+            if (oldVersion < 4) {
+                createNotificationsTable(db);
+            }
     }
 
     public boolean registerStudent(String name, String phone, String password) {
@@ -424,14 +482,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("scheduled_at", scheduledAt + minutes * 60 * 1000L);
         values.put("postponements_count", 1);
 
-        int result = db.update(
-                TABLE_LESSONS,
-                values,
-                "id = ? AND status = 'scheduled' AND postponements_count = 0",
-                new String[]{String.valueOf(lessonId)}
-        );
+       int result = db.update(
+        TABLE_LESSONS,
+        values,
+        "id = ? AND status = 'scheduled' AND postponements_count = 0",
+        new String[]{String.valueOf(lessonId)}
+);
 
-        return result > 0;
+        if (result > 0) {
+        
+            String message = "تم تأجيل الحصة لمدة " + minutes + " دقيقة.";
+
+            notifyLessonParticipants(
+                db,
+                lessonId,
+                "تأجيل الحصة",
+                message,
+                "postponed"
+                );
+        
+            return true;
+        }
+        
+        return false;
     }
 
     public boolean cancelLesson(int lessonId) {
@@ -465,13 +538,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("status", "cancelled");
 
         int result = db.update(
-                TABLE_LESSONS,
-                values,
-                "id = ? AND status = 'scheduled'",
-                new String[]{String.valueOf(lessonId)}
-        );
+        TABLE_LESSONS,
+        values,
+        "id = ? AND status = 'scheduled'",
+        new String[]{String.valueOf(lessonId)}
+    );
 
-        return result > 0;
+        if (result > 0) {
+
+            notifyLessonParticipants(
+                    db,
+                    lessonId,
+                    "إلغاء الحصة",
+                    "تم إلغاء الحصة المجدولة.",
+                    "cancelled"
+            );
+        
+            return true;
+        }
+        
+        return false;
     }
 
     
@@ -732,4 +818,95 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             this.lessonsRemaining = lessonsRemaining;
         }
     }
+public static class NotificationInfo {
+
+        public int id;
+        public String title;
+        public String message;
+        public String type;
+        public long createdAt;
+        public boolean isRead;
+        public int lessonId;
+
+        public NotificationInfo(int id, String title, String message,
+                                String type, long createdAt,
+                                boolean isRead, int lessonId) {
+
+            this.id = id;
+            this.title = title;
+            this.message = message;
+            this.type = type;
+            this.createdAt = createdAt;
+            this.isRead = isRead;
+            this.lessonId = lessonId;
+        }
+    }
+public List<NotificationInfo> getNotifications(String phone) {
+
+    SQLiteDatabase db = this.getReadableDatabase();
+
+    List<NotificationInfo> notifications = new ArrayList<>();
+
+    Cursor cursor = db.rawQuery(
+            "SELECT id, title, message, type, created_at, is_read, lesson_id " +
+                    "FROM " + TABLE_NOTIFICATIONS +
+                    " WHERE recipient_phone = ? " +
+                    "ORDER BY created_at DESC",
+            new String[]{phone}
+    );
+
+    while (cursor.moveToNext()) {
+
+        notifications.add(new NotificationInfo(
+                cursor.getInt(0),
+                cursor.getString(1),
+                cursor.getString(2),
+                cursor.getString(3),
+                cursor.getLong(4),
+                cursor.getInt(5) == 1,
+                cursor.getInt(6)
+        ));
+    }
+
+    cursor.close();
+
+    return notifications;
+}
+public boolean markNotificationAsRead(int notificationId) {
+
+    SQLiteDatabase db = this.getWritableDatabase();
+
+    ContentValues values = new ContentValues();
+    values.put("is_read", 1);
+
+    int result = db.update(
+            TABLE_NOTIFICATIONS,
+            values,
+            "id = ?",
+            new String[]{String.valueOf(notificationId)}
+    );
+
+    return result > 0;
+}
+public int getUnreadNotificationsCount(String phone) {
+
+    SQLiteDatabase db = this.getReadableDatabase();
+
+    Cursor cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM " + TABLE_NOTIFICATIONS +
+                    " WHERE recipient_phone = ? AND is_read = 0",
+            new String[]{phone}
+    );
+
+    int count = 0;
+
+    if (cursor.moveToFirst()) {
+        count = cursor.getInt(0);
+    }
+
+    cursor.close();
+
+    return count;
+}
+
 }

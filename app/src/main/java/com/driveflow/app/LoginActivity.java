@@ -1,4 +1,3 @@
-
 package com.driveflow.app;
 
 import android.app.Activity;
@@ -18,6 +17,7 @@ public class LoginActivity extends Activity {
     Button registerSubmitButton;
     TextView backToLoginButton;
     EditText registerNameInput;
+    
 
     DatabaseHelper databaseHelper;
     boolean isRegisterPage = false;

@@ -17,6 +17,8 @@ public class AdminActivity extends Activity {
     DatabaseHelper databaseHelper;
     TextView welcomeText;
     TextView studentsCount, teachersCount;
+    String adminPhone;
+    Button notificationsButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,6 +32,12 @@ public class AdminActivity extends Activity {
 
         databaseHelper = new DatabaseHelper(this);
 
+        adminPhone = getIntent().getStringExtra("userPhone");
+
+        
+        notificationsButton = findViewById(R.id.notificationsButton);
+        
+        notificationsButton.setOnClickListener(v -> openNotifications());
         studentsCount = findViewById(R.id.studentsCount);
         teachersCount = findViewById(R.id.teachersCount);
 
@@ -42,6 +50,15 @@ public class AdminActivity extends Activity {
         viewTeachersButton.setOnClickListener(v -> showTeachers());  
         logoutButton.setOnClickListener(v -> logout());
     }
+
+     @Override
+     protected void onResume() {
+         super.onResume();
+     
+         if (databaseHelper != null) {
+             updateNotificationsButton();
+         }
+     }
 
     private void loadStatistics() {
 
@@ -198,5 +215,29 @@ private void showAddTeacherDialog() {
          startActivity(intent);
          finish();
     }
+
+    private void openNotifications() {
+
+    Intent intent = new Intent(this, NotificationsActivity.class);
+    intent.putExtra("phone", adminPhone);
+    startActivity(intent);
+}
+
+private void updateNotificationsButton() {
+
+    if (adminPhone == null || adminPhone.isEmpty()) {
+        notificationsButton.setText("الإشعارات");
+        return;
+    }
+
+    int unreadCount =
+            databaseHelper.getUnreadNotificationsCount(adminPhone);
+
+    notificationsButton.setText(
+            unreadCount > 0
+                    ? "الإشعارات (" + unreadCount + ")"
+                    : "الإشعارات"
+    );
+}
 
 }

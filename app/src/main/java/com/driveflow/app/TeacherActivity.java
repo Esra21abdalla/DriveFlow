@@ -1,4 +1,3 @@
-
 package com.driveflow.app;
 
 import android.app.Activity;
@@ -33,6 +32,7 @@ public class TeacherActivity extends Activity {
     Button completeLessonButton;
     Button cancelLessonButton;
     Button logoutButton;
+    Button notificationsButton;
 
     DatabaseHelper.LessonInfo nextLesson;
 
@@ -55,6 +55,9 @@ public class TeacherActivity extends Activity {
         completeLessonButton = findViewById(R.id.completeLessonButton);
         cancelLessonButton = findViewById(R.id.cancelLessonButton);
         logoutButton = findViewById(R.id.logoutButton);
+        notificationsButton = findViewById(R.id.notificationsButton);
+
+        notificationsButton.setOnClickListener(v -> openNotifications());
 
         String userName = getIntent().getStringExtra("userName");
 
@@ -73,6 +76,14 @@ public class TeacherActivity extends Activity {
         loadTeacherData();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+    
+        if (databaseHelper != null && teacherPhone != null) {
+            updateNotificationsButton();
+        }
+    }
     private void loadTeacherData() {
 
         if (teacherPhone == null || teacherPhone.isEmpty()) {
@@ -404,4 +415,28 @@ public class TeacherActivity extends Activity {
         startActivity(intent);
         finish();
     }
+private void openNotifications() {
+
+    Intent intent = new Intent(this, NotificationsActivity.class);
+    intent.putExtra("phone", teacherPhone);
+    startActivity(intent);
+}
+
+private void updateNotificationsButton() {
+
+    if (teacherPhone == null || teacherPhone.isEmpty()) {
+        notificationsButton.setText("الإشعارات");
+        return;
+    }
+
+    int unreadCount =
+            databaseHelper.getUnreadNotificationsCount(teacherPhone);
+
+    notificationsButton.setText(
+            unreadCount > 0
+                    ? "الإشعارات (" + unreadCount + ")"
+                    : "الإشعارات"
+    );
+}
+
 }

@@ -26,6 +26,7 @@ public class StudentActivity extends Activity {
 
     Button chooseTeacherButton;
     Button logoutButton;
+    Button notificationsButton;
 
     List<DatabaseHelper.TeacherInfo> teachers;
 
@@ -46,6 +47,9 @@ public class StudentActivity extends Activity {
 
         chooseTeacherButton = findViewById(R.id.chooseTeacherButton);
         logoutButton = findViewById(R.id.logoutButton);
+        notificationsButton = findViewById(R.id.notificationsButton);
+
+        notificationsButton.setOnClickListener(v -> openNotifications());
 
         String userName = getIntent().getStringExtra("userName");
 
@@ -69,6 +73,9 @@ public class StudentActivity extends Activity {
         if (databaseHelper != null && studentPhone != null) {
             loadStudentLessons();
             loadStudentTeacher();
+        }
+        if (notificationsButton != null) {
+            updateNotificationsButton();
         }
     }
 
@@ -253,4 +260,29 @@ public class StudentActivity extends Activity {
         startActivity(intent);
         finish();
     }
+
+    private void openNotifications() {
+
+    Intent intent = new Intent(this, NotificationsActivity.class);
+    intent.putExtra("phone", studentPhone);
+    startActivity(intent);
+}
+
+private void updateNotificationsButton() {
+
+    if (studentPhone == null || studentPhone.isEmpty()) {
+        notificationsButton.setText("الإشعارات");
+        return;
+    }
+
+    int unreadCount =
+            databaseHelper.getUnreadNotificationsCount(studentPhone);
+
+    notificationsButton.setText(
+            unreadCount > 0
+                    ? "الإشعارات (" + unreadCount + ")"
+                    : "الإشعارات"
+    );
+}
+
 }
